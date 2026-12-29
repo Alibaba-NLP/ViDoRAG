@@ -20,7 +20,16 @@ from utils.format_converter import nodefile2node,nodes2dict
 
 def gmm(recall_result: list[NodeWithScore], input_length: int=20, max_valid_length: int=10, min_valid_length: int=5) -> List[NodeWithScore]:
     
-    scores = [node.score for node in recall_result[:input_length]]
+    candidates = recall_result[:input_length]
+    if len(candidates) < 2:
+        # A two-component mixture cannot be fitted to fewer than two hits.
+        selected = candidates[:max_valid_length]
+        for node in selected:
+            node.score = None
+        return selected
+
+    min_valid_length = min(min_valid_length, max_valid_length)
+    scores = [node.score for node in candidates]
     
     scores = np.array(scores)
     scores = scores.reshape(-1, 1)
@@ -30,7 +39,7 @@ def gmm(recall_result: list[NodeWithScore], input_length: int=20, max_valid_leng
 
     scores = scores.flatten()
     scores = [scores[labels == label] for label in np.unique(labels)]
-    recall_result = [np.array(recall_result[:input_length])[labels == label].tolist() for label in np.unique(labels)]
+    recall_result = [np.array(candidates)[labels == label].tolist() for label in np.unique(labels)]
 
     max_values = np.array([np.max(p) for p in scores])
     sorted_indices = np.argsort(-max_values)
