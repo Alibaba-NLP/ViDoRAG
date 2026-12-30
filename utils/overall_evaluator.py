@@ -19,9 +19,8 @@ def recall_at_k(relevant_docs, retrieved_docs, k):
 def hit_rate_at_k(relevant_docs, retrieved_docs, k):
     hit_count = 0
     for rel, ret in zip(relevant_docs, retrieved_docs):
-        if k == -1:
-            k = len(ret)
-        if any(doc in set(ret[:k]) for doc in rel):
+        cutoff = len(ret) if k == -1 else k
+        if any(doc in set(ret[:cutoff]) for doc in rel):
             hit_count += 1
     return hit_count / len(relevant_docs)
 
@@ -31,14 +30,13 @@ def ndcg_at_k(relevant_docs, retrieved_docs, k):
 
     ndcg_values = []
     for rel, ret in zip(relevant_docs, retrieved_docs):
-        if k == -1:
-            k = len(ret)
+        cutoff = len(ret) if k == -1 else k
         rel_set = set(rel)
         #  DCG@k
-        scores = [1 if doc in rel_set else 0 for doc in ret[:k]]
+        scores = [1 if doc in rel_set else 0 for doc in ret[:cutoff]]
         dcg_value = dcg(scores)
         #  IDCG@k
-        ideal_scores = sorted([1] * len(rel_set) + [0] * (k - len(rel_set)), reverse=True)[:k]
+        ideal_scores = sorted([1] * len(rel_set) + [0] * (cutoff - len(rel_set)), reverse=True)[:cutoff]
         idcg_value = dcg(ideal_scores)
         ndcg = dcg_value / idcg_value if idcg_value > 0 else 0
         ndcg_values.append(ndcg)
@@ -47,9 +45,8 @@ def ndcg_at_k(relevant_docs, retrieved_docs, k):
 def mrr_at_k(relevant_docs, retrieved_docs, k):
     rr_values = []
     for rel, ret in zip(relevant_docs, retrieved_docs):
-        if k == -1:
-            k = len(ret)
-        for rank, doc in enumerate(ret[:k], start=1):
+        cutoff = len(ret) if k == -1 else k
+        for rank, doc in enumerate(ret[:cutoff], start=1):
             if doc in rel:
                 rr_values.append(1 / rank)
                 break
