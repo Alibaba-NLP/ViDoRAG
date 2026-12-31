@@ -70,7 +70,7 @@ def eval_search(examples):
     if examples[0].get('recall_results',None) is not None:
         for example in tqdm(examples):
             file_name = example['meta_info']['file_name']
-            file_name = file_name.split('.')[0]
+            file_name = os.path.splitext(os.path.basename(file_name))[0]
             reference_page = example['meta_info']['reference_page']
             reference_page = [str(page) for page in reference_page]
             relevant_docs_list.append([file_name + '_' + page for page in reference_page])
@@ -88,7 +88,7 @@ def eval_search(examples):
                     else:
                         retrieved_docs.append(os.path.basename(node['metadata']['file_path']))
             # retrieved_docs = [os.path.basename(node['node']['metadata']['filename']) for node in example['recall_results']['source_nodes']]
-            retrieved_docs_list.append([doc.split('.')[0] for doc in retrieved_docs])
+            retrieved_docs_list.append([os.path.splitext(doc)[0] for doc in retrieved_docs])
 
         for k in [-1,1,5,10]:
             recall = recall_at_k(relevant_docs_list, retrieved_docs_list, k)
